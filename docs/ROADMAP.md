@@ -48,13 +48,52 @@ one module at a time, checking each movement by eye before and after.
 - three.js (r128, the same version) is bundled with the app instead of
   loaded from a CDN, so 3D works offline.
 
+## Light and dark mode
+
+Not to be implemented until asked. Today the app is always dark. Design a
+light version of the Spire look ("stone by day": pale limestone, the same
+brass, the heavy deco forms kept), then add a switch — Match device / Light
+/ Dark — saved per device in localStorage, on the Profile screen. The
+colours are already tokens in `app.css`, so the light set goes beside the
+dark one under `data-theme` / `prefers-color-scheme`. Check the 2D and 3D
+figures and the muscle colours against the light background.
+
+## Fitness tracker sync (to explore)
+
+What it could add: calories from heart rate instead of the ±30% estimate;
+boxing sessions logged by the watch, so the plan knows how hard a boxing
+day really was; resting heart rate and sleep to suggest a lighter session
+or a deload; finished workouts written back to the tracker's history.
+
+The catch: on Android, tracker data is gathered in Health Connect, which
+only native apps can read — a PWA in Chrome cannot. Ways in, simplest
+first:
+
+1. **Live heart rate over Bluetooth** (Web Bluetooth, works in Chrome on
+   Android, no server): many chest straps and some watches broadcast the
+   standard heart-rate service. The runner could show live heart rate and
+   save it with the session. Only during a workout, nothing historical.
+2. **The tracker maker's cloud API** (Fitbit, Garmin, Polar, Withings, Oura,
+   Strava…): sign in with the tracker account (OAuth), read workouts, heart
+   rate and sleep. Needs a small server for the secret keys and token
+   refresh — Firebase Functions once Firebase is set up. Each maker is a
+   separate integration; some (Garmin) need an approved developer account.
+3. **Health Connect through a native wrapper**: package the PWA as an
+   Android app (Capacitor or a Trusted Web Activity with a plugin) that
+   reads and writes Health Connect, so one integration covers every
+   tracker that syncs there. The most complete, but the app stops being a
+   plain web app: an Android build to maintain.
+4. **File import**: export a workout (.fit / .gpx / .tcx) from the tracker's
+   app and open it here. Manual, but no accounts or server.
+
+First step: decide which tracker, check what it shares (Bluetooth heart
+rate? Health Connect? its own API?), then pick a route.
+
 ## Ideas, not decided
 
-- A light version of the Spire look ("stone by day"); today the app is
-  always dark.
 - Keep the screen awake during a workout (Wake Lock API).
 - Spoken cues ("three, two, one, go") alongside the beep.
 - Unit tests for `training.ts` (plan building, progression) — it is pure
   and seeded, so plans can be checked exactly.
-- A Firebase-backed history shared with Macro Lens (calories burned on a
+- A Firebase-backed history shared with Tina (calories burned on a
   workout day).
